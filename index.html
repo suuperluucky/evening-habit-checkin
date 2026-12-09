@@ -4,510 +4,1011 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f2ec">
+<meta name="theme-color" content="#F5F1E9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="晚间计划">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>晚间计划 · 每日打卡</title>
+
 <style>
 :root {
- --bg:#f5f2ec;--card:#fff;--ink:#292b2a;
- --muted:#777b77;--accent:#4e7867;
- --accent2:#e7efe9;--line:#e9e7e1;
- --warn:#a66a35;
+  --bg:#F5F1E9;
+  --card:#FFFFFF;
+  --green:#547764;
+  --green-dark:#365644;
+  --green-light:#E8EFE8;
+  --cream:#FAF8F3;
+  --orange:#B78355;
+  --orange-light:#F7EFE5;
+  --text:#303A33;
+  --muted:#92978F;
+  --line:#EEECE5;
+  --shadow:0 5px 22px rgba(62,78,64,.055);
 }
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--ink);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding:env(safe-area-inset-top) 16px
+          calc(30px + env(safe-area-inset-bottom));
 }
-main{max-width:680px;margin:0 auto}
-.top{padding:24px 4px 16px}
-.eyebrow{font-size:12px;color:var(--muted);letter-spacing:1px}
-.top h1{font-size:27px;margin:8px 0 5px}
-.date{color:var(--muted);font-size:14px}
-.card{
- background:var(--card);border-radius:18px;
- padding:18px;margin:12px 0;
- box-shadow:0 3px 16px #292b2a0a;
+
+main {
+  max-width:620px;
+  margin:0 auto;
 }
-.progressline{
- height:9px;background:#eceee9;
- border-radius:99px;overflow:hidden;margin:12px 0 8px
+
+button,textarea,select {
+  font:inherit;
 }
-.bar{
- height:100%;width:0;background:var(--accent);
- border-radius:99px;transition:width .2s
+
+button {
+  border:0;
+  cursor:pointer;
 }
-.stats{
- display:flex;justify-content:space-between;
- gap:12px;color:var(--muted);font-size:13px
+
+.header {
+  padding:28px 5px 18px;
 }
-.task{
- display:flex;align-items:center;gap:12px;
- padding:14px 0;border-bottom:1px solid var(--line)
+
+.eyebrow {
+  color:var(--green);
+  font-size:11px;
+  letter-spacing:2px;
+  font-weight:700;
 }
-.task:last-child{border:0}
-.task input{width:23px;height:23px;accent-color:var(--accent);flex:none}
-.taskname{font-weight:600}
-.tasktime{font-size:13px;color:var(--muted);margin-top:4px}
-.done .taskname{text-decoration:line-through;color:#929892}
-button,select,textarea,input{font:inherit}
-button{
- border:0;border-radius:12px;padding:11px 14px;
- background:var(--accent);color:white;font-weight:600;cursor:pointer
+
+.header-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
 }
-.secondary{background:var(--accent2);color:var(--accent)}
-.danger{background:#f8ece7;color:#97583f}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1}
-.sectiontitle{font-size:17px;font-weight:700;margin:0 0 12px}
-.hint{font-size:12px;color:var(--muted);line-height:1.6}
-.field{
- width:100%;border:1px solid var(--line);
- border-radius:11px;padding:11px;background:#fff;
- color:var(--ink);margin:6px 0 10px
+
+.header h1 {
+  font-size:29px;
+  margin:9px 0 5px;
+  color:var(--green-dark);
+  letter-spacing:1px;
 }
-.specialbox{background:#fbf7f1;border:1px solid #efe5d8}
-.status{font-size:13px;color:var(--muted);margin-top:9px}
-.historyitem{padding:11px 0;border-bottom:1px solid var(--line)}
-.historyitem:last-child{border:0}
-.pill{
- display:inline-block;padding:4px 8px;border-radius:99px;
- background:var(--accent2);color:var(--accent);
- font-size:11px;margin-left:5px
+
+.header p {
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
 }
-.pill.special{background:#f7eee3;color:var(--warn)}
-.historybar{display:flex;gap:3px;height:9px;margin-top:7px}
-.historybar span{background:#dfe7df;flex:1;border-radius:4px}
-.historybar span.on{background:var(--accent)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+
+.header-dog {
+  width:76px;
+  height:76px;
+  border-radius:25px;
+  background:#E9EFE6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:42px;
+}
+
+.card {
+  background:var(--card);
+  border-radius:21px;
+  padding:19px;
+  margin-bottom:15px;
+  box-shadow:var(--shadow);
+}
+
+.card-title {
+  font-size:17px;
+  font-weight:750;
+  margin:0 0 15px;
+  color:var(--green-dark);
+}
+
+.card-subtitle {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.7;
+  margin:-7px 0 14px;
+}
+
+.progress-card {
+  padding:21px;
+}
+
+.progress-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  font-weight:650;
+}
+
+.status-pill {
+  background:var(--green-light);
+  color:var(--green);
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+.progress-content {
+  display:flex;
+  align-items:center;
+  gap:19px;
+  margin-top:18px;
+}
+
+.progress-circle {
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  background:conic-gradient(
+    var(--green) 0deg,
+    var(--green) 0deg,
+    #E9EEE8 0deg
+  );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+
+.progress-inner {
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  background:white;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+
+.progress-inner strong {
+  font-size:21px;
+  color:var(--green-dark);
+}
+
+.progress-inner span {
+  font-size:9px;
+  color:var(--muted);
+}
+
+.progress-info {
+  flex:1;
+}
+
+.progress-info strong {
+  font-size:25px;
+  color:var(--green-dark);
+}
+
+.progress-info p {
+  margin:5px 0;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.progress-track {
+  width:100%;
+  height:7px;
+  background:#EEF0EB;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress-track div {
+  height:100%;
+  width:0;
+  background:var(--green);
+  border-radius:20px;
+  transition:width .3s;
+}
+
+.task {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 11px;
+  margin:8px 0;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#FFFEFC;
+  transition:all .2s;
+}
+
+.task.done {
+  background:#F3F7F2;
+  border-color:#E2EBE1;
+}
+
+.task-icon {
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:var(--green-light);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:23px;
+  flex:none;
+}
+
+.task-content {
+  flex:1;
+  min-width:0;
+}
+
+.task-name {
+  font-size:14px;
+  font-weight:700;
+}
+
+.task-time {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.task.done .task-name {
+  color:#87958A;
+  text-decoration:line-through;
+}
+
+.task-check {
+  width:24px;
+  height:24px;
+  accent-color:var(--green);
+  flex:none;
+}
+
+.task:has(input:disabled) {
+  opacity:.65;
+}
+
+.tip {
+  background:var(--cream);
+  border-radius:12px;
+  padding:11px 13px;
+  font-size:11px;
+  color:#858A80;
+  line-height:1.7;
+  margin-top:13px;
+}
+
+.special-card {
+  background:#FFFCF7;
+  border:1px solid #F0E7D9;
+}
+
+.special-icon {
+  width:42px;
+  height:42px;
+  border-radius:14px;
+  background:var(--orange-light);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+}
+
+.field {
+  width:100%;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:white;
+  color:var(--text);
+  outline:none;
+  margin:5px 0 10px;
+}
+
+textarea.field {
+  resize:vertical;
+  min-height:75px;
+}
+
+.primary-btn {
+  background:var(--green);
+  color:white;
+  border-radius:12px;
+  padding:12px 15px;
+  font-size:13px;
+  font-weight:650;
+}
+
+.secondary-btn {
+  background:var(--green-light);
+  color:var(--green-dark);
+  border-radius:12px;
+  padding:12px 15px;
+  font-size:13px;
+  font-weight:650;
+}
+
+.orange-btn {
+  background:var(--orange-light);
+  color:#986B42;
+}
+
+.button-row {
+  display:flex;
+  gap:9px;
+}
+
+.button-row button {
+  flex:1;
+}
+
+.status-text {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-top:10px;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.stat-box {
+  background:#F7F8F4;
+  border-radius:14px;
+  padding:14px 8px;
+  text-align:center;
+}
+
+.stat-value {
+  font-size:23px;
+  font-weight:750;
+  color:var(--green-dark);
+}
+
+.stat-label {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.history-item {
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.history-item:last-child {
+  border-bottom:0;
+}
+
+.history-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+}
+
+.history-bar {
+  display:flex;
+  gap:4px;
+  margin-top:9px;
+}
+
+.history-bar span {
+  flex:1;
+  height:7px;
+  border-radius:10px;
+  background:#EDEFEA;
+}
+
+.history-bar span.on {
+  background:var(--green);
+}
+
+.history-tag {
+  font-size:10px;
+  background:var(--green-light);
+  color:var(--green);
+  border-radius:20px;
+  padding:4px 8px;
+}
+
+.history-tag.special {
+  background:var(--orange-light);
+  color:#986B42;
+}
+
+.history-note {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:7px;
+}
+
+footer {
+  text-align:center;
+  font-size:11px;
+  color:#9B9D95;
+  padding:12px 0 25px;
+}
+
+@media(max-width:380px) {
+  .card {padding:15px;}
+  .header h1 {font-size:26px;}
+  .task {gap:9px;padding:11px 8px;}
+  .task-icon {width:39px;height:39px;font-size:21px;}
+}
 </style>
 </head>
 
 <body>
 <main>
 
-<header class="top">
- <div class="eyebrow">EVENING ROUTINE</div>
- <h1>晚间计划</h1>
- <div class="date" id="todayLabel"></div>
+<header class="header">
+  <div class="eyebrow">MY EVENING ROUTINE</div>
+  <div class="header-row">
+    <div>
+      <h1>晚间计划</h1>
+      <p id="todayLabel">今天也要好好生活。</p>
+    </div>
+    <div class="header-dog">🐶</div>
+  </div>
 </header>
 
+<!-- 今日完成进度 -->
+<section class="card progress-card">
+  <div class="progress-top">
+    <span>今日完成进度</span>
+    <span class="status-pill" id="dayState">进行中</span>
+  </div>
+
+  <div class="progress-content">
+    <div class="progress-circle" id="progressCircle">
+      <div class="progress-inner">
+        <strong id="percent">0%</strong>
+        <span>完成率</span>
+      </div>
+    </div>
+
+    <div class="progress-info">
+      <strong id="progressText">0 / 5</strong>
+      <p id="progressMessage">今天的计划，从第一件小事开始。</p>
+      <div class="progress-track">
+        <div id="progressBar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 每日任务 -->
 <section class="card">
- <div class="stats">
-  <strong id="progressText">今日完成 0 / 5</strong>
-  <span id="percent">0%</span>
- </div>
- <div class="progressline">
-  <div class="bar" id="progressBar"></div>
- </div>
- <div class="stats">
-  <span>按时完成自己的节奏就很好</span>
-  <span id="dayState">进行中</span>
- </div>
+  <h2 class="card-title">🌿 今日任务</h2>
+  <p class="card-subtitle">一步一步完成，给生活留一点温柔。</p>
+  <div id="tasks"></div>
+
+  <div class="tip">
+    💡 每项任务开始前 5 分钟提醒。可以下载下方日历提醒文件，
+    导入 iPhone 日历获取系统通知。
+  </div>
 </section>
 
+<!-- 特殊情况 -->
+<section class="card special-card">
+  <div style="display:flex;align-items:center;gap:11px;margin-bottom:13px">
+    <div class="special-icon">☁️</div>
+    <div>
+      <h2 class="card-title" style="margin:0">今日特殊情况</h2>
+      <div style="font-size:11px;color:#A08A73;margin-top:4px">
+        特殊的一天，也值得被好好记录
+      </div>
+    </div>
+  </div>
+
+  <p class="card-subtitle">
+    如果今天因出差、身体不适等原因无法按计划执行，
+    可以在这里单独登记，不作为普通漏打卡，也不计入正常任务完成率。
+  </p>
+
+  <select class="field" id="specialType">
+    <option value="">选择特殊情况</option>
+    <option>出差/外出</option>
+    <option>身体不适</option>
+    <option>天气原因</option>
+    <option>临时有事</option>
+    <option>主动休息</option>
+    <option>其他</option>
+  </select>
+
+  <textarea class="field" id="specialNote"
+    placeholder="可以简单记录一下原因……"></textarea>
+
+  <div class="button-row">
+    <button class="primary-btn orange-btn" id="saveSpecial">
+      保存特殊情况
+    </button>
+    <button class="secondary-btn" id="clearSpecial">
+      取消登记
+    </button>
+  </div>
+
+  <div class="status-text" id="specialStatus">
+    今天尚未登记特殊情况。
+  </div>
+</section>
+
+<!-- 每日备注 -->
 <section class="card">
- <h2 class="sectiontitle">今日任务</h2>
- <div id="tasks"></div>
- <p class="hint">
-  每项任务建议提前 5 分钟提醒。
-  可下载下方日历文件，导入 iPhone 日历。
- </p>
+  <h2 class="card-title">📝 今日小记</h2>
+  <p class="card-subtitle">记录今天的心情、状态，或者给明天的自己留句话。</p>
+
+  <textarea class="field" id="dailyNote"
+    placeholder="今天过得怎么样？"></textarea>
+
+  <button class="secondary-btn" id="saveNote" style="width:100%">
+    保存今日记录
+  </button>
 </section>
 
-<section class="card specialbox">
- <h2 class="sectiontitle">特殊情况记录</h2>
- <p class="hint">
-  如果今天因出差、身体不适等无法按计划执行，
-  可以在这里登记。登记后当天单独标记，
-  不作为普通漏打卡，也不计入正常任务完成率。
- </p>
-
- <select class="field" id="specialType">
-  <option value="">选择特殊情况（可选）</option>
-  <option>出差/外出</option>
-  <option>身体不适</option>
-  <option>天气原因</option>
-  <option>临时有事</option>
-  <option>主动休息</option>
-  <option>其他</option>
- </select>
-
- <textarea class="field" id="specialNote" rows="2"
- placeholder="补充说明（选填）"></textarea>
-
- <div class="row">
-  <button id="saveSpecial">保存特殊情况</button>
-  <button class="secondary" id="clearSpecial">取消特殊情况</button>
- </div>
- <div class="status" id="specialStatus">
-  今天尚未登记特殊情况。
- </div>
-</section>
-
+<!-- 统计 -->
 <section class="card">
- <h2 class="sectiontitle">每日备注</h2>
- <textarea id="dailyNote" class="field" rows="3"
- placeholder="今天的状态、感受或明天想调整的地方……"></textarea>
- <button class="secondary" id="saveNote">保存备注</button>
+  <h2 class="card-title">📊 我的坚持记录</h2>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-value" id="weekCount">0</div>
+      <div class="stat-label">近7天完成天数</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-value" id="monthRate">0%</div>
+      <div class="stat-label">本月任务完成率</div>
+    </div>
+
+    <div class="stat-box">
+      <div class="stat-value" id="streak">0</div>
+      <div class="stat-label">连续完成天数</div>
+    </div>
+  </div>
 </section>
 
+<!-- 历史 -->
 <section class="card">
- <h2 class="sectiontitle">统计与历史</h2>
+  <h2 class="card-title">📅 历史打卡</h2>
+  <p class="card-subtitle">回顾最近14天的生活记录。</p>
 
- <div class="stats">
-  <span>近 7 天正常完成天数</span>
-  <strong id="weekCount">0 天</strong>
- </div>
-
- <div class="stats" style="margin-top:10px">
-  <span>本月正常任务完成率</span>
-  <strong id="monthRate">0%</strong>
- </div>
-
- <div class="stats" style="margin-top:10px">
-  <span>连续正常完成天数</span>
-  <strong id="streak">0 天</strong>
- </div>
-
- <div id="history" style="margin-top:14px"></div>
-
- <div class="row" style="margin-top:14px">
-  <button class="secondary" id="exportCsv">导出 CSV</button>
-  <button class="secondary" id="downloadIcs">下载 iPhone 提醒日历</button>
- </div>
-
- <p class="hint">
-  数据保存在当前浏览器本地。
-  建议定期导出 CSV 备份。
- </p>
+  <div id="history"></div>
 </section>
 
-<footer>照顾好小狗，也照顾好自己。</footer>
+<!-- 导出与提醒 -->
+<section class="card">
+  <h2 class="card-title">⚙️ 数据与提醒</h2>
+
+  <button class="primary-btn" id="downloadIcs" style="width:100%;margin-bottom:10px">
+    🔔 下载每日提醒日历
+  </button>
+
+  <button class="secondary-btn" id="exportCsv" style="width:100%">
+    📥 导出打卡记录 CSV
+  </button>
+
+  <div class="tip">
+    数据保存在当前浏览器本地。建议定期导出 CSV 备份。
+    如果清除 Safari 网站数据，可能导致本地打卡记录丢失。
+  </div>
+</section>
+
+<footer>
+  慢慢来，每一天都值得认真对待。 🐾
+</footer>
 
 </main>
 
 <script>
 const tasks = [
- {id:'play',name:'陪小狗玩',time:'20:00–20:30',start:'20:00'},
- {id:'groom',name:'给小狗梳毛',time:'20:30–21:00',start:'20:30'},
- {id:'walk',name:'遛狗',time:'21:00–21:30',start:'21:00'},
- {id:'exercise',name:'运动',time:'21:30–22:30',start:'21:30'},
- {id:'wash',name:'洗漱睡觉',time:'22:30–23:00',start:'22:30'}
+  {
+    id:'play',
+    icon:'🐾',
+    name:'陪小狗玩',
+    time:'20:00 — 20:30'
+  },
+  {
+    id:'groom',
+    icon:'🪮',
+    name:'给小狗梳毛',
+    time:'20:30 — 21:00'
+  },
+  {
+    id:'walk',
+    icon:'🐕',
+    name:'遛狗',
+    time:'21:00 — 21:30'
+  },
+  {
+    id:'exercise',
+    icon:'🏋️',
+    name:'运动',
+    time:'21:30 — 22:30'
+  },
+  {
+    id:'wash',
+    icon:'🌙',
+    name:'洗漱睡觉',
+    time:'22:30 — 23:00'
+  }
 ];
 
 const KEY = 'eveningRoutineV2';
 
-const today = () => {
- const d = new Date();
- return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-};
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
 
-const load = () => {
- try { return JSON.parse(localStorage.getItem(KEY) || '{}'); }
- catch(e) { return {}; }
-};
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || '{}');
+  } catch(e) {
+    return {};
+  }
+}
 
 let db = load();
 let date = today();
 
-const blank = () => ({
- checks:{},
- special:null,
- note:''
-});
+function blank() {
+  return {checks:{},special:null,note:''};
+}
 
 function dayData(d=date) {
- if(!db[d]) db[d] = blank();
- return db[d];
+  if(!db[d]) db[d]=blank();
+
+  // 兼容旧记录结构
+  if(!db[d].checks) db[d].checks={};
+
+  return db[d];
 }
 
 function persist() {
- localStorage.setItem(KEY,JSON.stringify(db));
+  localStorage.setItem(KEY,JSON.stringify(db));
 }
 
 function render() {
- date = today();
- const data = dayData();
+  date=today();
 
- document.getElementById('todayLabel').textContent =
-  new Date(date+'T12:00:00').toLocaleDateString('zh-CN',{
-   year:'numeric',month:'long',day:'numeric',weekday:'long'
+  const data=dayData();
+
+  document.getElementById('todayLabel').textContent =
+    new Date(date+'T12:00:00').toLocaleDateString('zh-CN',{
+      year:'numeric',
+      month:'long',
+      day:'numeric',
+      weekday:'long'
+    });
+
+  const count=tasks.filter(t=>data.checks[t.id]).length;
+  const pct=Math.round(count/5*100);
+
+  document.getElementById('progressText').textContent =
+    `${count} / 5`;
+
+  document.getElementById('percent').textContent=pct+'%';
+
+  document.getElementById('progressBar').style.width=pct+'%';
+
+  document.getElementById('progressCircle').style.background =
+    `conic-gradient(var(--green) ${pct*3.6}deg,#E9EEE8 ${pct*3.6}deg)`;
+
+  document.getElementById('dayState').textContent =
+    data.special ? '特殊情况' :
+    count===5 ? '全部完成' : '进行中';
+
+  document.getElementById('progressMessage').textContent =
+    data.special ? '今天先照顾好自己。' :
+    count===5 ? '太棒了！今天的计划全部完成。' :
+    count===0 ? '今天的计划，从第一件小事开始。' :
+    '继续保持，你已经完成了一部分。';
+
+  document.getElementById('tasks').innerHTML =
+    tasks.map(t=>`
+      <label class="task ${data.checks[t.id]?'done':''}">
+        <div class="task-icon">${t.icon}</div>
+        <div class="task-content">
+          <div class="task-name">${t.name}</div>
+          <div class="task-time">${t.time}</div>
+        </div>
+        <input class="task-check"
+          type="checkbox"
+          data-id="${t.id}"
+          ${data.checks[t.id]?'checked':''}
+          ${data.special?'disabled':''}>
+      </label>
+    `).join('');
+
+  document.querySelectorAll('.task-check').forEach(el=>{
+    el.addEventListener('change',e=>{
+      data.checks[e.target.dataset.id]=e.target.checked;
+      persist();
+      render();
+    });
   });
 
- const count = tasks.filter(t=>data.checks[t.id]).length;
- const pct = Math.round(count/5*100);
+  document.getElementById('specialType').value =
+    data.special?.type || '';
 
- document.getElementById('progressText').textContent =
-  `今日完成 ${count} / 5`;
+  document.getElementById('specialNote').value =
+    data.special?.note || '';
 
- document.getElementById('percent').textContent = pct+'%';
- document.getElementById('progressBar').style.width = pct+'%';
+  document.getElementById('specialStatus').textContent =
+    data.special
+      ? `已登记：${data.special.type}。当天不计入普通任务完成率。`
+      : '今天尚未登记特殊情况。';
 
- document.getElementById('dayState').textContent =
-  data.special ? '特殊情况' : count===5 ? '已完成' : '进行中';
+  document.getElementById('dailyNote').value=data.note||'';
 
- document.getElementById('tasks').innerHTML =
-  tasks.map(t=>`
-   <label class="task ${data.checks[t.id]?'done':''}">
-    <input type="checkbox" data-id="${t.id}"
-     ${data.checks[t.id]?'checked':''}
-     ${data.special?'disabled':''}>
-    <span>
-     <div class="taskname">${t.name}</div>
-     <div class="tasktime">${t.time}</div>
-    </span>
-   </label>
-  `).join('');
-
- document.querySelectorAll('#tasks input').forEach(el=>{
-  el.addEventListener('change',e=>{
-   data.checks[e.target.dataset.id] = e.target.checked;
-   persist();
-   render();
-  });
- });
-
- document.getElementById('specialType').value =
-  data.special?.type || '';
-
- document.getElementById('specialNote').value =
-  data.special?.note || '';
-
- document.getElementById('specialStatus').textContent =
-  data.special
-   ? `已登记：${data.special.type}。当天不计入普通完成率。`
-   : '今天尚未登记特殊情况。';
-
- document.getElementById('dailyNote').value = data.note || '';
-
- renderStats();
+  renderStats();
 }
 
 function completedDay(d) {
- const x = db[d];
- return !!x && !x.special && tasks.every(t=>x.checks[t.id]);
+  const x=db[d];
+
+  return !!x &&
+    !x.special &&
+    tasks.every(t=>x.checks[t.id]);
 }
 
 function dateOffset(n) {
- let d = new Date();
- d.setDate(d.getDate()+n);
- return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const d=new Date();
+  d.setDate(d.getDate()+n);
+
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
 function renderStats() {
- let week = 0;
+  let week=0;
 
- for(let i=0;i<7;i++) {
-  if(completedDay(dateOffset(-i))) week++;
- }
+  for(let i=0;i<7;i++) {
+    if(completedDay(dateOffset(-i))) week++;
+  }
 
- const monthPrefix = date.slice(0,7);
- let total = 0;
- let done = 0;
+  const monthPrefix=date.slice(0,7);
 
- Object.keys(db)
-  .filter(d=>d.startsWith(monthPrefix)&&!db[d].special)
-  .forEach(d=>{
-   total += 5;
-   done += tasks.filter(t=>db[d].checks[t.id]).length;
+  let total=0;
+  let done=0;
+
+  Object.keys(db)
+    .filter(d=>d.startsWith(monthPrefix)&&!db[d].special)
+    .forEach(d=>{
+      total+=5;
+      done+=tasks.filter(t=>db[d].checks[t.id]).length;
+    });
+
+  document.getElementById('weekCount').textContent=week+'天';
+
+  document.getElementById('monthRate').textContent=
+    (total?Math.round(done/total*100):0)+'%';
+
+  let streak=0;
+
+  for(let i=0;i<366;i++) {
+    const d=dateOffset(-i);
+
+    // 特殊情况日不打断连续完成统计
+    if(db[d]?.special) continue;
+
+    if(completedDay(d)) streak++;
+    else break;
+  }
+
+  document.getElementById('streak').textContent=streak+'天';
+
+  const days=Object.keys(db).sort().reverse().slice(0,14);
+
+  document.getElementById('history').innerHTML =
+    days.length ? days.map(d=>{
+      const x=db[d];
+      const n=tasks.filter(t=>x.checks[t.id]).length;
+
+      return `
+        <div class="history-item">
+          <div class="history-head">
+            <strong>${d}</strong>
+            ${
+              x.special
+              ? `<span class="history-tag special">${x.special.type}</span>`
+              : `<span class="history-tag">${n}/5项完成</span>`
+            }
+          </div>
+
+          ${
+            x.special
+            ? `<div class="history-note">特殊情况日，不计入正常完成率。${escapeHtml(x.special.note||'')}</div>`
+            : `<div class="history-bar">
+                ${tasks.map(t=>`
+                  <span class="${x.checks[t.id]?'on':''}"></span>
+                `).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }).join('')
+    : '<div class="status-text">完成打卡后，这里会显示你的历史记录。</div>';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+// 保存特殊情况
+document.getElementById('saveSpecial').onclick=()=>{
+  const type=document.getElementById('specialType').value;
+
+  if(!type) {
+    alert('请先选择特殊情况类型。');
+    return;
+  }
+
+  const d=dayData();
+
+  d.special={
+    type,
+    note:document.getElementById('specialNote').value.trim()
+  };
+
+  persist();
+  render();
+};
+
+// 取消特殊情况
+document.getElementById('clearSpecial').onclick=()=>{
+  dayData().special=null;
+  persist();
+  render();
+};
+
+// 保存备注
+document.getElementById('saveNote').onclick=()=>{
+  dayData().note=document.getElementById('dailyNote').value;
+  persist();
+  alert('今日记录已保存。');
+};
+
+// 导出CSV
+document.getElementById('exportCsv').onclick=()=>{
+  const rows=[
+    ['日期','状态','特殊情况','特殊说明','已完成任务','备注']
+  ];
+
+  Object.keys(db).sort().forEach(d=>{
+    const x=db[d];
+
+    rows.push([
+      d,
+      x.special?'特殊情况':'普通记录',
+      x.special?.type||'',
+      x.special?.note||'',
+      tasks.filter(t=>x.checks[t.id]).map(t=>t.name).join('、'),
+      x.note||''
+    ]);
   });
 
- document.getElementById('weekCount').textContent = week+' 天';
- document.getElementById('monthRate').textContent =
-  (total ? Math.round(done/total*100) : 0)+'%';
+  const csv='\uFEFF'+rows.map(r=>
+    r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
+  ).join('\r\n');
 
- let streak = 0;
+  const a=document.createElement('a');
 
- for(let i=0;i<366;i++) {
-  const d = dateOffset(-i);
-
-  if(db[d]?.special) continue;
-
-  if(completedDay(d)) streak++;
-  else break;
- }
-
- document.getElementById('streak').textContent = streak+' 天';
-
- const days = Object.keys(db).sort().reverse().slice(0,14);
-
- document.getElementById('history').innerHTML =
-  days.length ? days.map(d=>{
-   const x = db[d];
-   const n = tasks.filter(t=>x.checks[t.id]).length;
-
-   return `
-    <div class="historyitem">
-     <div>
-      <strong>${d}</strong>
-      ${
-       x.special
-       ? `<span class="pill special">${x.special.type}</span>`
-       : `<span class="pill">${n}/5 项</span>`
-      }
-     </div>
-     ${
-      x.special
-      ? `<div class="hint">特殊情况日，不计入正常完成率</div>`
-      : `<div class="historybar">
-        ${tasks.map(t=>`<span class="${x.checks[t.id]?'on':''}"></span>`).join('')}
-       </div>`
-     }
-    </div>
-   `;
-  }).join('')
-  : '<p class="hint">完成打卡后，这里会显示最近记录。</p>';
-}
-
-document.getElementById('saveSpecial').onclick = () => {
- const type = document.getElementById('specialType').value;
-
- if(!type) {
-  alert('请先选择特殊情况类型。');
-  return;
- }
-
- const d = dayData();
-
- d.special = {
-  type,
-  note:document.getElementById('specialNote').value.trim()
- };
-
- persist();
- render();
-};
-
-document.getElementById('clearSpecial').onclick = () => {
- dayData().special = null;
- persist();
- render();
-};
-
-document.getElementById('saveNote').onclick = () => {
- dayData().note = document.getElementById('dailyNote').value;
- persist();
- alert('备注已保存。');
-};
-
-document.getElementById('exportCsv').onclick = () => {
- const rows = [
-  ['日期','状态','特殊情况','特殊说明','已完成任务','备注']
- ];
-
- Object.keys(db).sort().forEach(d=>{
-  const x = db[d];
-
-  rows.push([
-   d,
-   x.special?'特殊情况':'普通记录',
-   x.special?.type||'',
-   x.special?.note||'',
-   tasks.filter(t=>x.checks[t.id]).map(t=>t.name).join('、'),
-   x.note||''
-  ]);
- });
-
- const csv = '\uFEFF'+rows.map(r=>
-  r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
- ).join('\r\n');
-
- const a = document.createElement('a');
- a.href = URL.createObjectURL(
-  new Blob([csv],{type:'text/csv;charset=utf-8'})
- );
- a.download = '晚间计划打卡记录.csv';
- a.click();
- URL.revokeObjectURL(a.href);
-};
-
-function icsEscape(s) {
- return s.replace(/\\/g,'\\\\')
-  .replace(/,/g,'\\,')
-  .replace(/;/g,'\\;')
-  .replace(/\n/g,'\\n');
-}
-
-document.getElementById('downloadIcs').onclick = () => {
- const events = [
-  ['晚间计划｜提前准备','整理用品，准备陪小狗玩。','19:55'],
-  ...tasks.map(t=>{
-   const mins = Number(t.start.slice(0,2))*60+
-    Number(t.start.slice(3))-5;
-   const h = Math.floor((mins+1440)%1440/60);
-   const m = (mins+1440)%1440%60;
-   return [
-    `晚间计划｜${t.name}`,
-    `开始任务：${t.name}（${t.time}）。`,
-    `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
-   ];
-  })
- ];
-
- const lines = [
-  'BEGIN:VCALENDAR',
-  'VERSION:2.0',
-  'PRODID:-//ChatGPT//Evening Routine//ZH',
-  'CALSCALE:GREGORIAN'
- ];
-
- const now = new Date();
- const start = new Date(
-  now.getFullYear(),now.getMonth(),now.getDate()+1
- );
-
- const until = new Date(
-  start.getFullYear()+1,start.getMonth(),start.getDate()
- );
-
- const fmt = d =>
-  `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-
- events.forEach((ev,i)=>{
-  const [title,desc,time] = ev;
-
-  lines.push(
-   'BEGIN:VEVENT',
-   `UID:evening-routine-${i}@chatgpt.local`,
-   `DTSTART:${fmt(start)}T${time.replace(':','')}00`,
-   'DURATION:PT5M',
-   `RRULE:FREQ=DAILY;UNTIL=${fmt(until)}T235959Z`,
-   `SUMMARY:${icsEscape(title)}`,
-   `DESCRIPTION:${icsEscape(desc)}`,
-   'BEGIN:VALARM',
-   'TRIGGER:PT0M',
-   'ACTION:DISPLAY',
-   `DESCRIPTION:${icsEscape(title)}`,
-   'END:VALARM',
-   'END:VEVENT'
+  a.href=URL.createObjectURL(
+    new Blob([csv],{type:'text/csv;charset=utf-8'})
   );
- });
 
- lines.push('END:VCALENDAR');
+  a.download='晚间计划打卡记录.csv';
+  a.click();
 
- const blob = new Blob(
-  [lines.join('\r\n')],
-  {type:'text/calendar;charset=utf-8'}
- );
+  URL.revokeObjectURL(a.href);
+};
 
- const a = document.createElement('a');
- a.href = URL.createObjectURL(blob);
- a.download = '晚间计划每日提醒.ics';
- a.click();
- URL.revokeObjectURL(a.href);
+// 下载日历提醒
+function icsEscape(s) {
+  return s.replace(/\\/g,'\\\\')
+    .replace(/,/g,'\\,')
+    .replace(/;/g,'\\;')
+    .replace(/\n/g,'\\n');
+}
+
+document.getElementById('downloadIcs').onclick=()=>{
+  const events=[
+    ['晚间计划｜提前准备','整理用品，准备陪小狗玩。','19:55'],
+    ...tasks.map(t=>{
+      const parts=t.time.split(' — ')[0].split(':');
+      const mins=Number(parts[0])*60+Number(parts[1])-5;
+      const h=Math.floor((mins+1440)%1440/60);
+      const m=(mins+1440)%1440%60;
+
+      return [
+        `晚间计划｜${t.name}`,
+        `开始任务：${t.name}`,
+        `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
+      ];
+    })
+  ];
+
+  const lines=[
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Evening Routine//ZH',
+    'CALSCALE:GREGORIAN'
+  ];
+
+  const now=new Date();
+
+  const start=new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()+1
+  );
+
+  const until=new Date(
+    start.getFullYear()+1,
+    start.getMonth(),
+    start.getDate()
+  );
+
+  const fmt=d=>
+    `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+
+  events.forEach((ev,i)=>{
+    const [title,desc,time]=ev;
+
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:evening-routine-${i}@local`,
+      `DTSTART:${fmt(start)}T${time.replace(':','')}00`,
+      'DURATION:PT5M',
+      `RRULE:FREQ=DAILY;UNTIL=${fmt(until)}T235959Z`,
+      `SUMMARY:${icsEscape(title)}`,
+      `DESCRIPTION:${icsEscape(desc)}`,
+      'BEGIN:VALARM',
+      'TRIGGER:PT0M',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${icsEscape(title)}`,
+      'END:VALARM',
+      'END:VEVENT'
+    );
+  });
+
+  lines.push('END:VCALENDAR');
+
+  const blob=new Blob(
+    [lines.join('\r\n')],
+    {type:'text/calendar;charset=utf-8'}
+  );
+
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='晚间计划每日提醒.ics';
+  a.click();
+
+  URL.revokeObjectURL(a.href);
 };
 
 render();
 
 if('serviceWorker' in navigator &&
- location.protocol.startsWith('http')) {
- navigator.serviceWorker.register('./sw.js').catch(()=>{});
+   location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 </script>
 </body>
