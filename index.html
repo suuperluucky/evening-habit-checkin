@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="晚间打卡">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>晚间生活打卡</title>
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--ink:#292b28;--muted:#777b73;--green:#477b5b;--pale:#e7efe6;--line:#ecebe5;--gold:#d59b45}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif}
+main{max-width:540px;margin:auto;padding:env(safe-area-inset-top) 18px calc(28px + env(safe-area-inset-bottom))}
+header{padding:28px 4px 18px} .eyebrow{font-size:12px;letter-spacing:2px;color:var(--green);font-weight:700}
+h1{font-size:29px;margin:8px 0 5px;letter-spacing:-1px}.sub{color:var(--muted);font-size:14px}
+.datebar{display:flex;align-items:center;justify-content:space-between;margin:10px 0 16px;gap:10px}
+input[type=date]{border:1px solid var(--line);border-radius:12px;padding:10px;background:white;color:var(--ink);font:inherit}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:12px 0;box-shadow:0 5px 18px #403c2410}
+.progress-head{display:flex;justify-content:space-between;align-items:center}.percent{font-size:34px;font-weight:750;color:var(--green);letter-spacing:-1px}
+.progress{height:9px;background:#edf0e9;border-radius:99px;overflow:hidden;margin:12px 0 5px}.bar{height:100%;width:0;background:var(--green);border-radius:99px;transition:width .2s}
+.task{display:flex;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid var(--line)}.task:last-child{border:0;padding-bottom:2px}
+.check{appearance:none;width:25px;height:25px;border:1.8px solid #c9cec4;border-radius:8px;flex:none;margin:0;display:grid;place-items:center}
+.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";color:white;font-weight:800;font-size:16px}
+.tasktext{flex:1}.taskname{font-size:16px;font-weight:650}.time{font-size:12px;color:var(--muted);margin-top:4px}
+.task.done .taskname{text-decoration:line-through;color:#92978e}
+.section-title{font-size:17px;font-weight:750;margin:0 0 13px}
+textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px;font:inherit;resize:vertical;min-height:78px;outline-color:var(--green)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:13px;padding:12px 14px;font:600 14px inherit;cursor:pointer}
+.primary{background:var(--green);color:white;flex:1}.secondary{background:var(--pale);color:var(--green)}.plain{background:#f3f2ed;color:#555}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f8f8f4;border-radius:14px;padding:12px 8px;text-align:center}.stat strong{display:block;font-size:22px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+.history{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{border-radius:10px;background:#f2f1eb;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--muted);gap:3px}.day b{font-size:13px;color:var(--ink)}.day.full{background:#dcebdd;color:var(--green)}.day.partial{background:#f8ebd7;color:#966321}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#292b28;color:white;padding:11px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+footer{text-align:center;color:#92958d;font-size:11px;padding:16px 0 5px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="eyebrow">YOUR EVENING ROUTINE</div>
+ <h1>晚间生活打卡 🌙</h1>
+ <div class="sub">照顾好小狗，也照顾好自己。</div>
+</header>
+<div class="datebar">
+ <div><div class="note">今天的计划</div><strong id="dateLabel"></strong></div>
+ <input type="date" id="datePicker" aria-label="选择打卡日期">
+</div>
+<section class="card">
+ <div class="progress-head"><div><div class="note">今日完成进度</div><div style="font-size:14px;font-weight:650;margin-top:4px" id="progressText">还没开始，慢慢来 ❤️</div></div><div class="percent" id="percent">0%</div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="note" id="completedCount">完成 0 / 5 项</div>
+</section>
+<section class="card">
+ <div class="section-title">今晚的五件小事</div>
+ <div id="tasks"></div>
+</section>
+<section class="card">
+ <div class="section-title">今天的小记录</div>
+ <textarea id="note" placeholder="记录一下今天和小狗的快乐，或者运动后的感受……"></textarea>
+ <div class="actions">
+  <button class="primary" id="saveBtn">保存今天的打卡</button>
+  <button class="secondary" id="clearBtn">清空今日勾选</button>
+ </div>
+</section>
+<section class="card">
+ <div class="section-title">坚持的足迹</div>
+ <div class="stats">
+  <div class="stat"><strong id="streak">0</strong><span>连续完成天数</span></div>
+  <div class="stat"><strong id="week">0/7</strong><span>近 7 天完成天数</span></div>
+  <div class="stat"><strong id="month">0%</strong><span>本月任务完成率</span></div>
+ </div>
+ <div style="height:16px"></div>
+ <div class="note" style="margin-bottom:9px">最近 28 天（绿色代表全部完成，黄色代表部分完成）</div>
+ <div class="history" id="history"></div>
+ <div class="actions"><button class="secondary" id="exportBtn">导出全部记录 CSV</button></div>
+</section>
+<section class="card">
+ <div class="section-title">每天固定提醒 ⏰</div>
+ <div class="note">请在 iPhone「时钟」或「提醒事项」中设置每日重复提醒：</div>
+ <p class="note">19:55 准备开始 · 20:00 陪玩 · 20:30 梳毛 · 21:00 遛狗 · 21:30 运动 · 22:30 洗漱睡觉</p>
+ <div class="note">本页面负责打卡和保存记录；即使添加到主屏幕，也不会自行发送系统通知。</div>
+</section>
+<footer>记录保存在当前 iPhone 浏览器中。建议定期导出 CSV 备份。</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const tasks=[
+ {time:"20:00–20:30",name:"陪小狗玩耍",emoji:"🐶"},
+ {time:"20:30–21:00",name:"给小狗梳毛",emoji:"🪮"},
+ {time:"21:00–21:30",name:"带小狗遛弯",emoji:"🦮"},
+ {time:"21:30–22:30",name:"个人运动",emoji:"💪"},
+ {time:"22:30–23:00",name:"洗漱、准备睡觉",emoji:"🌙"}
+];
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const key=d=>"evening-routine-v1:"+d;
+let selected=today(), data={};
+function load(d){try{return JSON.parse(localStorage.getItem(key(d)))||{checks:[],note:""}}catch(e){return {checks:[],note:""}}}
+function save(d,v){localStorage.setItem(key(d),JSON.stringify(v))}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+function render(){
+ data=load(selected);
+ const date=new Date(selected+"T12:00:00");
+ $('dateLabel').textContent=`${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日`;
+ $('datePicker').value=selected;
+ $('note').value=data.note||'';
+ $('tasks').innerHTML=tasks.map((t,i)=>`<label class="task ${data.checks.includes(i)?'done':''}"><input class="check" type="checkbox" data-i="${i}" ${data.checks.includes(i)?'checked':''}><div class="tasktext"><div class="taskname">${t.emoji} ${t.name}</div><div class="time">${t.time}</div></div></label>`).join('');
+ document.querySelectorAll('.check').forEach(el=>el.addEventListener('change',e=>{
+  const i=Number(e.target.dataset.i);let v=load(selected);v.checks=e.target.checked?[...new Set([...v.checks,i])]:v.checks.filter(x=>x!==i);save(selected,v);render();
+ }));
+ const n=data.checks.length,p=Math.round(n/5*100);
+ $('percent').textContent=p+'%';$('bar').style.width=p+'%';$('completedCount').textContent=`完成 ${n} / 5 项`;
+ $('progressText').textContent=n===5?'全部完成！今天辛苦啦 🎉':n===0?'还没开始，慢慢来 ❤️':'已经完成一部分，继续加油！';
+ renderStats();
+}
+function allRecords(){const out={};for(let i=0;i<5000;i++){/* no date scan */}for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('evening-routine-v1:')){try{out[k.split(':')[1]]=JSON.parse(localStorage.getItem(k))}catch(e){}}}return out}
+function renderStats(){
+ const records=allRecords(), now=new Date(), todayDate=today();
+ let streak=0,d=new Date(todayDate+'T12:00:00');
+ while(true){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if((records[k]?.checks||[]).length===5){streak++;d.setDate(d.getDate()-1)}else break}
+ let week=0;for(let i=0;i<7;i++){let x=new Date();x.setDate(x.getDate()-i);let k=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;if((records[k]?.checks||[]).length===5)week++}
+ const prefix=todayDate.slice(0,7);let total=0,done=0;Object.entries(records).forEach(([k,v])=>{if(k.startsWith(prefix)){total+=5;done+=(v.checks||[]).length}});
+ $('streak').textContent=streak;$('week').textContent=week+'/7';$('month').textContent=(total?Math.round(done/total*100):0)+'%';
+ const hist=$('history');hist.innerHTML='';for(let i=27;i>=0;i--){let x=new Date();x.setDate(x.getDate()-i);let k=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`,n=(records[k]?.checks||[]).length;let el=document.createElement('div');el.className='day '+(n===5?'full':n>0?'partial':'');el.innerHTML=`<b>${x.getDate()}</b><span>${n===5?'✓':n?`${n}/5`:'·'}</span>`;el.title=k;hist.appendChild(el)}
+}
+$('datePicker').addEventListener('change',e=>{selected=e.target.value||today();render()});
+$('note').addEventListener('input',e=>{let v=load(selected);v.note=e.target.value;save(selected,v);renderStats()});
+$('saveBtn').addEventListener('click',()=>{let v=load(selected);v.note=$('note').value;save(selected,v);toast('已保存这一天的打卡 ❤️');render()});
+$('clearBtn').addEventListener('click',()=>{if(confirm('确定清空这一天的勾选吗？')){let v=load(selected);v.checks=[];save(selected,v);render();toast('已清空今日勾选')}});
+$('exportBtn').addEventListener('click',()=>{const records=allRecords();let rows=[['日期','陪玩','梳毛','遛狗','运动','洗漱睡觉','完成项数','备注']];Object.keys(records).sort().forEach(k=>{let c=records[k].checks||[];rows.push([k,...[0,1,2,3,4].map(i=>c.includes(i)?'完成':'未完成'),c.length,records[k].note||''])});let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='晚间生活打卡记录.csv';a.click();URL.revokeObjectURL(a.href);toast('已导出打卡记录')});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
