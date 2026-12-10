@@ -44,7 +44,7 @@ main {
   margin:0 auto;
 }
 
-button,textarea,select {
+button,textarea,select,input {
   font:inherit;
 }
 
@@ -148,11 +148,7 @@ button {
   width:88px;
   height:88px;
   border-radius:50%;
-  background:conic-gradient(
-    var(--green) 0deg,
-    var(--green) 0deg,
-    #E9EEE8 0deg
-  );
+  background:conic-gradient(var(--green) 0deg,#E9EEE8 0deg);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -311,6 +307,10 @@ button {
   margin:5px 0 10px;
 }
 
+.field:focus {
+  border-color:#9AB3A0;
+}
+
 textarea.field {
   resize:vertical;
   min-height:75px;
@@ -394,6 +394,7 @@ textarea.field {
   align-items:center;
   justify-content:space-between;
   font-size:12px;
+  gap:8px;
 }
 
 .history-bar {
@@ -432,6 +433,25 @@ textarea.field {
   margin-top:7px;
 }
 
+.history-item.selected {
+  background:#F7F8F4;
+  border-radius:10px;
+  padding:12px 9px;
+}
+
+.history-date-btn {
+  color:var(--green-dark);
+  background:transparent;
+  font-weight:700;
+  padding:0;
+  text-align:left;
+  font-size:12px;
+}
+
+.history-date-btn:hover {
+  text-decoration:underline;
+}
+
 footer {
   text-align:center;
   font-size:11px;
@@ -462,10 +482,10 @@ footer {
   </div>
 </header>
 
-<!-- 今日完成进度 -->
+<!-- 当日完成进度 -->
 <section class="card progress-card">
   <div class="progress-top">
-    <span>今日完成进度</span>
+    <span id="progressTitle">当日完成进度</span>
     <span class="status-pill" id="dayState">进行中</span>
   </div>
 
@@ -489,8 +509,30 @@ footer {
 
 <!-- 每日任务 -->
 <section class="card">
-  <h2 class="card-title">🌿 今日任务</h2>
-  <p class="card-subtitle">一步一步完成，给生活留一点温柔。</p>
+  <h2 class="card-title">🌿 每日任务</h2>
+  <p class="card-subtitle">
+    一步一步完成，给生活留一点温柔。
+  </p>
+
+  <!-- 日期选择 -->
+  <label for="recordDate"
+    style="font-size:12px;color:var(--green-dark);font-weight:650">
+    📅 选择打卡日期
+  </label>
+
+  <input
+    type="date"
+    class="field"
+    id="recordDate"
+    style="margin-top:9px"
+  >
+
+  <div id="recordDateTip"
+    class="status-text"
+    style="margin-top:0;margin-bottom:12px">
+    正在记录今天的任务。
+  </div>
+
   <div id="tasks"></div>
 
   <div class="tip">
@@ -512,7 +554,7 @@ footer {
   </div>
 
   <p class="card-subtitle">
-    如果今天因出差、身体不适等原因无法按计划执行，
+    如果当天因出差、身体不适等原因无法按计划执行，
     可以在这里单独登记，不作为普通漏打卡，也不计入正常任务完成率。
   </p>
 
@@ -545,15 +587,19 @@ footer {
 
 <!-- 每日备注 -->
 <section class="card">
-  <h2 class="card-title">📝 今日小记</h2>
-  <p class="card-subtitle">记录今天的心情、状态，或者给明天的自己留句话。</p>
+  <h2 class="card-title">📝 每日小记</h2>
+  <p class="card-subtitle">
+    记录当天的心情、状态，或者给明天的自己留句话。
+  </p>
 
   <textarea class="field" id="dailyNote"
     placeholder="今天过得怎么样？"></textarea>
 
   <button class="secondary-btn" id="saveNote" style="width:100%">
-    保存今日记录
+    保存当日记录
   </button>
+
+  <div class="status-text" id="noteStatus"></div>
 </section>
 
 <!-- 统计 -->
@@ -581,7 +627,9 @@ footer {
 <!-- 历史 -->
 <section class="card">
   <h2 class="card-title">📅 历史打卡</h2>
-  <p class="card-subtitle">回顾最近14天的生活记录。</p>
+  <p class="card-subtitle">
+    回顾最近14天的生活记录。点击日期可以直接进入补录。
+  </p>
 
   <div id="history"></div>
 </section>
@@ -590,11 +638,13 @@ footer {
 <section class="card">
   <h2 class="card-title">⚙️ 数据与提醒</h2>
 
-  <button class="primary-btn" id="downloadIcs" style="width:100%;margin-bottom:10px">
+  <button class="primary-btn" id="downloadIcs"
+    style="width:100%;margin-bottom:10px">
     🔔 下载每日提醒日历
   </button>
 
-  <button class="secondary-btn" id="exportCsv" style="width:100%">
+  <button class="secondary-btn" id="exportCsv"
+    style="width:100%">
     📥 导出打卡记录 CSV
   </button>
 
@@ -611,6 +661,10 @@ footer {
 </main>
 
 <script>
+/* ==============================
+   1. 基础配置
+============================== */
+
 const tasks = [
   {
     id:'play',
@@ -648,7 +702,10 @@ const KEY = 'eveningRoutineV2';
 
 function today() {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  return `${d.getFullYear()}-${
+    String(d.getMonth()+1).padStart(2,'0')
+  }-${String(d.getDate()).padStart(2,'0')}`;
 }
 
 function load() {
@@ -660,84 +717,189 @@ function load() {
 }
 
 let db = load();
+
+// 当前正在查看的日期
 let date = today();
 
+
+/* ==============================
+   2. 数据管理
+============================== */
+
 function blank() {
-  return {checks:{},special:null,note:''};
+  return {
+    checks:{},
+    special:null,
+    note:''
+  };
 }
 
 function dayData(d=date) {
-  if(!db[d]) db[d]=blank();
+  if(!db[d]) {
+    db[d]=blank();
+  }
 
   // 兼容旧记录结构
-  if(!db[d].checks) db[d].checks={};
+  if(!db[d].checks) {
+    db[d].checks={};
+  }
 
   return db[d];
 }
 
 function persist() {
-  localStorage.setItem(KEY,JSON.stringify(db));
+  try {
+    localStorage.setItem(KEY,JSON.stringify(db));
+    return true;
+  } catch(e) {
+    alert('数据保存失败，请检查浏览器存储空间。');
+    return false;
+  }
 }
 
-function render() {
-  date=today();
 
-  const data=dayData();
+/* ==============================
+   3. 日期工具
+============================== */
 
-  document.getElementById('todayLabel').textContent =
-    new Date(date+'T12:00:00').toLocaleDateString('zh-CN',{
+function dateOffset(n) {
+  const d=new Date();
+
+  d.setDate(d.getDate()+n);
+
+  return `${d.getFullYear()}-${
+    String(d.getMonth()+1).padStart(2,'0')
+  }-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(d) {
+  return new Date(d+'T12:00:00').toLocaleDateString(
+    'zh-CN',
+    {
       year:'numeric',
       month:'long',
       day:'numeric',
       weekday:'long'
-    });
+    }
+  );
+}
 
-  const count=tasks.filter(t=>data.checks[t.id]).length;
-  const pct=Math.round(count/5*100);
+function isToday(d) {
+  return d===today();
+}
+
+
+/* ==============================
+   4. 页面渲染
+============================== */
+
+function render() {
+
+  // 注意：这里不再将 date 强制重置为 today()
+  // 保留用户当前选择的历史日期
+
+  const data=dayData();
+
+  const dateInput=document.getElementById('recordDate');
+
+  dateInput.value=date;
+  dateInput.max=today();
+
+  // 日期提示
+  document.getElementById('recordDateTip').textContent =
+    isToday(date)
+      ? '正在记录今天的任务。'
+      : `正在补录 ${date} 的任务记录。`;
+
+  document.getElementById('progressTitle').textContent =
+    isToday(date) ? '今日完成进度' : '历史日期完成进度';
+
+  // 日期显示
+  document.getElementById('todayLabel').textContent =
+    formatDate(date);
+
+  // 完成数量
+  const count=tasks.filter(
+    t=>data.checks[t.id]
+  ).length;
+
+  const pct=Math.round(count/tasks.length*100);
 
   document.getElementById('progressText').textContent =
-    `${count} / 5`;
+    `${count} / ${tasks.length}`;
 
-  document.getElementById('percent').textContent=pct+'%';
+  document.getElementById('percent').textContent =
+    pct+'%';
 
-  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressBar').style.width =
+    pct+'%';
 
   document.getElementById('progressCircle').style.background =
     `conic-gradient(var(--green) ${pct*3.6}deg,#E9EEE8 ${pct*3.6}deg)`;
 
+  // 完成状态
   document.getElementById('dayState').textContent =
-    data.special ? '特殊情况' :
-    count===5 ? '全部完成' : '进行中';
+    data.special
+      ? '特殊情况'
+      : count===tasks.length
+        ? '全部完成'
+        : '进行中';
 
   document.getElementById('progressMessage').textContent =
-    data.special ? '今天先照顾好自己。' :
-    count===5 ? '太棒了！今天的计划全部完成。' :
-    count===0 ? '今天的计划，从第一件小事开始。' :
-    '继续保持，你已经完成了一部分。';
+    data.special
+      ? '今天先照顾好自己。'
+      : count===tasks.length
+        ? '太棒了！今天的计划全部完成。'
+        : count===0
+          ? '今天的计划，从第一件小事开始。'
+          : '继续保持，你已经完成了一部分。';
+
+
+  /* ==============================
+     任务列表
+  ============================== */
 
   document.getElementById('tasks').innerHTML =
     tasks.map(t=>`
       <label class="task ${data.checks[t.id]?'done':''}">
         <div class="task-icon">${t.icon}</div>
+
         <div class="task-content">
           <div class="task-name">${t.name}</div>
           <div class="task-time">${t.time}</div>
         </div>
-        <input class="task-check"
+
+        <input
+          class="task-check"
           type="checkbox"
           data-id="${t.id}"
           ${data.checks[t.id]?'checked':''}
-          ${data.special?'disabled':''}>
+          ${data.special?'disabled':''}
+        >
       </label>
     `).join('');
 
+  // 重新绑定打卡事件
   document.querySelectorAll('.task-check').forEach(el=>{
     el.addEventListener('change',e=>{
-      data.checks[e.target.dataset.id]=e.target.checked;
+
+      const id=e.target.dataset.id;
+
+      // 始终写入当前选择日期的数据
+      const currentData=dayData(date);
+
+      currentData.checks[id]=e.target.checked;
+
       persist();
+
       render();
     });
   });
+
+
+  /* ==============================
+     特殊情况
+  ============================== */
 
   document.getElementById('specialType').value =
     data.special?.type || '';
@@ -748,14 +910,58 @@ function render() {
   document.getElementById('specialStatus').textContent =
     data.special
       ? `已登记：${data.special.type}。当天不计入普通任务完成率。`
-      : '今天尚未登记特殊情况。';
+      : '当天尚未登记特殊情况。';
 
-  document.getElementById('dailyNote').value=data.note||'';
 
+  /* ==============================
+     每日备注
+  ============================== */
+
+  document.getElementById('dailyNote').value =
+    data.note || '';
+
+  document.getElementById('noteStatus').textContent =
+    data.note ? '已保存当日记录。' : '';
+
+
+  // 更新统计与历史
   renderStats();
 }
 
+
+/* ==============================
+   5. 日期选择与历史补录
+============================== */
+
+// 选择历史日期
+document.getElementById('recordDate').addEventListener(
+  'change',
+  e=>{
+
+    const selected=e.target.value;
+
+    if(!selected) {
+      date=today();
+    }
+    else if(selected>today()) {
+      alert('不能选择未来日期。');
+      date=today();
+    }
+    else {
+      date=selected;
+    }
+
+    render();
+  }
+);
+
+
+/* ==============================
+   6. 完成情况统计
+============================== */
+
 function completedDay(d) {
+
   const x=db[d];
 
   return !!x &&
@@ -763,85 +969,167 @@ function completedDay(d) {
     tasks.every(t=>x.checks[t.id]);
 }
 
-function dateOffset(n) {
-  const d=new Date();
-  d.setDate(d.getDate()+n);
-
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
 
 function renderStats() {
+
+  // 近7天完成天数
   let week=0;
 
   for(let i=0;i<7;i++) {
-    if(completedDay(dateOffset(-i))) week++;
+    if(completedDay(dateOffset(-i))) {
+      week++;
+    }
   }
 
-  const monthPrefix=date.slice(0,7);
+  // 本月完成率始终统计当前自然月
+  // 不受当前浏览历史日期的影响
+  const monthPrefix=today().slice(0,7);
 
   let total=0;
   let done=0;
 
   Object.keys(db)
-    .filter(d=>d.startsWith(monthPrefix)&&!db[d].special)
+    .filter(d=>
+      d.startsWith(monthPrefix) &&
+      !db[d].special
+    )
     .forEach(d=>{
-      total+=5;
-      done+=tasks.filter(t=>db[d].checks[t.id]).length;
+
+      total+=tasks.length;
+
+      done+=tasks.filter(
+        t=>db[d].checks[t.id]
+      ).length;
+
     });
 
-  document.getElementById('weekCount').textContent=week+'天';
+  document.getElementById('weekCount').textContent =
+    week+'天';
 
-  document.getElementById('monthRate').textContent=
-    (total?Math.round(done/total*100):0)+'%';
+  document.getElementById('monthRate').textContent =
+    (total ? Math.round(done/total*100) : 0)+'%';
 
+
+  // 连续完成天数
   let streak=0;
 
   for(let i=0;i<366;i++) {
+
     const d=dateOffset(-i);
 
     // 特殊情况日不打断连续完成统计
-    if(db[d]?.special) continue;
+    if(db[d]?.special) {
+      continue;
+    }
 
-    if(completedDay(d)) streak++;
-    else break;
+    if(completedDay(d)) {
+      streak++;
+    }
+    else {
+      break;
+    }
   }
 
-  document.getElementById('streak').textContent=streak+'天';
+  document.getElementById('streak').textContent =
+    streak+'天';
 
-  const days=Object.keys(db).sort().reverse().slice(0,14);
+
+  /* ==============================
+     历史记录
+  ============================== */
+
+  const days=Object.keys(db)
+    .sort()
+    .reverse()
+    .slice(0,14);
 
   document.getElementById('history').innerHTML =
-    days.length ? days.map(d=>{
-      const x=db[d];
-      const n=tasks.filter(t=>x.checks[t.id]).length;
+    days.length
+      ? days.map(d=>{
 
-      return `
-        <div class="history-item">
-          <div class="history-head">
-            <strong>${d}</strong>
+        const x=db[d];
+
+        const n=tasks.filter(
+          t=>x.checks[t.id]
+        ).length;
+
+        return `
+          <div class="history-item ${d===date?'selected':''}">
+
+            <div class="history-head">
+
+              <button
+                class="history-date-btn"
+                data-date="${d}"
+                type="button">
+                ${d}
+                ${d===today()?'（今天）':''}
+              </button>
+
+              ${
+                x.special
+                  ? `<span class="history-tag special">
+                       ${escapeHtml(x.special.type)}
+                     </span>`
+                  : `<span class="history-tag">
+                       ${n}/${tasks.length}项完成
+                     </span>`
+              }
+
+            </div>
+
             ${
               x.special
-              ? `<span class="history-tag special">${x.special.type}</span>`
-              : `<span class="history-tag">${n}/5项完成</span>`
+                ? `<div class="history-note">
+                     特殊情况日，不计入正常完成率。
+                     ${escapeHtml(x.special.note||'')}
+                   </div>`
+                : `<div class="history-bar">
+                     ${tasks.map(t=>`
+                       <span class="${
+                         x.checks[t.id]?'on':''
+                       }"></span>
+                     `).join('')}
+                   </div>`
             }
-          </div>
 
-          ${
-            x.special
-            ? `<div class="history-note">特殊情况日，不计入正常完成率。${escapeHtml(x.special.note||'')}</div>`
-            : `<div class="history-bar">
-                ${tasks.map(t=>`
-                  <span class="${x.checks[t.id]?'on':''}"></span>
-                `).join('')}
-              </div>`
-          }
-        </div>
-      `;
-    }).join('')
-    : '<div class="status-text">完成打卡后，这里会显示你的历史记录。</div>';
+          </div>
+        `;
+
+      }).join('')
+      : '<div class="status-text">完成打卡后，这里会显示你的历史记录。</div>';
+
+
+  // 点击历史日期，直接进入对应日期补录
+  document.querySelectorAll('.history-date-btn').forEach(btn=>{
+
+    btn.addEventListener('click',()=>{
+
+      const selected=btn.dataset.date;
+
+      if(selected<=today()) {
+        date=selected;
+        render();
+
+        document.getElementById('recordDate').scrollIntoView({
+          behavior:'smooth',
+          block:'center'
+        });
+      }
+
+    });
+
+  });
+
 }
 
+
+/* ==============================
+   7. HTML 安全转义
+============================== */
+
 function escapeHtml(s) {
+
   return String(s).replace(/[&<>"']/g,c=>({
     '&':'&amp;',
     '<':'&lt;',
@@ -849,10 +1137,16 @@ function escapeHtml(s) {
     '"':'&quot;',
     "'":'&#39;'
   }[c]));
+
 }
 
-// 保存特殊情况
+
+/* ==============================
+   8. 保存特殊情况
+============================== */
+
 document.getElementById('saveSpecial').onclick=()=>{
+
   const type=document.getElementById('specialType').value;
 
   if(!type) {
@@ -860,38 +1154,68 @@ document.getElementById('saveSpecial').onclick=()=>{
     return;
   }
 
-  const d=dayData();
+  const d=dayData(date);
 
   d.special={
     type,
     note:document.getElementById('specialNote').value.trim()
   };
 
-  persist();
-  render();
+  if(persist()) {
+    render();
+  }
+
 };
 
-// 取消特殊情况
+
+/* ==============================
+   9. 取消特殊情况
+============================== */
+
 document.getElementById('clearSpecial').onclick=()=>{
-  dayData().special=null;
-  persist();
-  render();
+
+  const d=dayData(date);
+
+  d.special=null;
+
+  if(persist()) {
+    render();
+  }
+
 };
 
-// 保存备注
+
+/* ==============================
+   10. 保存每日备注
+============================== */
+
 document.getElementById('saveNote').onclick=()=>{
-  dayData().note=document.getElementById('dailyNote').value;
-  persist();
-  alert('今日记录已保存。');
+
+  dayData(date).note=
+    document.getElementById('dailyNote').value;
+
+  if(persist()) {
+
+    document.getElementById('noteStatus').textContent =
+      '当日记录已保存。';
+
+  }
+
 };
 
-// 导出CSV
+
+/* ==============================
+   11. 导出 CSV
+============================== */
+
 document.getElementById('exportCsv').onclick=()=>{
+
   const rows=[
     ['日期','状态','特殊情况','特殊说明','已完成任务','备注']
   ];
 
   Object.keys(db).sort().forEach(d=>{
+
     const x=db[d];
 
     rows.push([
@@ -899,42 +1223,75 @@ document.getElementById('exportCsv').onclick=()=>{
       x.special?'特殊情况':'普通记录',
       x.special?.type||'',
       x.special?.note||'',
-      tasks.filter(t=>x.checks[t.id]).map(t=>t.name).join('、'),
+      tasks.filter(t=>x.checks[t.id])
+        .map(t=>t.name)
+        .join('、'),
       x.note||''
     ]);
+
   });
 
   const csv='\uFEFF'+rows.map(r=>
-    r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
+    r.map(v=>
+      '"'+String(v??'').replace(/"/g,'""')+'"'
+    ).join(',')
   ).join('\r\n');
+
+  const blob=new Blob(
+    [csv],
+    {type:'text/csv;charset=utf-8'}
+  );
+
+  const url=URL.createObjectURL(blob);
 
   const a=document.createElement('a');
 
-  a.href=URL.createObjectURL(
-    new Blob([csv],{type:'text/csv;charset=utf-8'})
-  );
-
+  a.href=url;
   a.download='晚间计划打卡记录.csv';
-  a.click();
 
-  URL.revokeObjectURL(a.href);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
 };
 
-// 下载日历提醒
+
+/* ==============================
+   12. 日历提醒
+============================== */
+
 function icsEscape(s) {
-  return s.replace(/\\/g,'\\\\')
+
+  return String(s)
+    .replace(/\\/g,'\\\\')
     .replace(/,/g,'\\,')
     .replace(/;/g,'\\;')
     .replace(/\n/g,'\\n');
+
 }
 
+
 document.getElementById('downloadIcs').onclick=()=>{
+
   const events=[
-    ['晚间计划｜提前准备','整理用品，准备陪小狗玩。','19:55'],
+    [
+      '晚间计划｜提前准备',
+      '整理用品，准备陪小狗玩。',
+      '19:55'
+    ],
+
     ...tasks.map(t=>{
+
       const parts=t.time.split(' — ')[0].split(':');
-      const mins=Number(parts[0])*60+Number(parts[1])-5;
+
+      const mins=
+        Number(parts[0])*60+
+        Number(parts[1])-5;
+
       const h=Math.floor((mins+1440)%1440/60);
+
       const m=(mins+1440)%1440%60;
 
       return [
@@ -942,6 +1299,7 @@ document.getElementById('downloadIcs').onclick=()=>{
         `开始任务：${t.name}`,
         `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`
       ];
+
     })
   ];
 
@@ -967,9 +1325,14 @@ document.getElementById('downloadIcs').onclick=()=>{
   );
 
   const fmt=d=>
-    `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    `${d.getFullYear()}${
+      String(d.getMonth()+1).padStart(2,'0')
+    }${
+      String(d.getDate()).padStart(2,'0')
+    }`;
 
   events.forEach((ev,i)=>{
+
     const [title,desc,time]=ev;
 
     lines.push(
@@ -987,6 +1350,7 @@ document.getElementById('downloadIcs').onclick=()=>{
       'END:VALARM',
       'END:VEVENT'
     );
+
   });
 
   lines.push('END:VCALENDAR');
@@ -996,20 +1360,46 @@ document.getElementById('downloadIcs').onclick=()=>{
     {type:'text/calendar;charset=utf-8'}
   );
 
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='晚间计划每日提醒.ics';
-  a.click();
+  const url=URL.createObjectURL(blob);
 
-  URL.revokeObjectURL(a.href);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download='晚间计划每日提醒.ics';
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
 };
+
+
+/* ==============================
+   13. 页面初始化
+============================== */
 
 render();
 
-if('serviceWorker' in navigator &&
-   location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+/* ==============================
+   14. Service Worker
+============================== */
+
+if(
+  'serviceWorker' in navigator &&
+  location.protocol.startsWith('http')
+) {
+
+  navigator.serviceWorker.register('./sw.js')
+    .catch(err=>{
+      console.log('Service Worker 注册失败：',err);
+    });
+
 }
+
 </script>
+
 </body>
 </html>
